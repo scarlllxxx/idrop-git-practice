@@ -1,23 +1,42 @@
-from fastapi import FastAPI, HTTPException
+from contextlib import asynccontextmanager
 import os
 
 import psycopg
-import redis
+from fastapi import FastAPI, HTTPException, Response
+from pydantic import BaseModel, Field
+from psycopg.rows import dict_row
 
-app = FastAPI(title="IDrop API", version="0.1.0")
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://idrop:idrop_pass@db:5432/idrop",
+    "postgresql://postgres:1234@db:5432/app",
 )
-REDIS_URL = os.getenv("REDIS_URL", "redis://redis:6379")
 
-# Демонстрационные данные. Это не реальные цены торговой площадки.
-skins = [
-    {"id": 1, "name": "AK-47 | Redline", "price": 25.50},
-    {"id": 2, "name": "AWP | Asiimov", "price": 120.00},
-    {"id": 3, "name": "M4A4 | Howl", "price": 950.00},
-]
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    with psycopg.connect(DATABASE_URL) as connection:
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS skins (
+                id SERIAL PRIMARY KEY,
+                name VARCHAR(200) NOT NULL,
+                price NUMERIC(10, 2) NOT NULL CHECK (price >= 0)
+            )
+        """)
+    yield
+
+
+app = FastAPI(title="IDrop API", version="0.2.0", lifespan=lifespan)
+
+
+class SkinCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    price: float = Field(ge=0)
+
+
+class SkinUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    price: float = Field(ge=0)
 
 
 @app.get("/")
@@ -32,49 +51,65 @@ def health():
 
 @app.get("/api/skins")
 def get_skins():
-    return skins
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as connection:
+        rows = connection.execute(
+            "SELECT id, name, price FROM skins ORDER BY id"
+        ).fetchall()
+    return rows
+
+
+@app.post("/api/skins", status_code=201)
+def create_skin(skin: SkinCreate):
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as connection:
+        row = connection.execute(
+            "INSERT INTO skins (name, price) VALUES (%s, %s) "
+            "RETURNING id, name, price",
+            (skin.name, skin.price),
+        ).fetchone()
+    return row
 
 
 @app.get("/api/skins/{skin_id}")
 def get_skin(skin_id: int):
-    for skin in skins:
-        if skin["id"] == skin_id:
-            return skin
-    raise HTTPException(status_code=404, detail="Skin not found")
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as connection:
+        row = connection.execute(
+            "SELECT id, name, price FROM skins WHERE id = %s",
+            (skin_id,),
+        ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Skin not found")
+    return row
+
+
+@app.put("/api/skins/{skin_id}")
+def update_skin(skin_id: int, skin: SkinUpdate):
+    with psycopg.connect(DATABASE_URL, row_factory=dict_row) as connection:
+        row = connection.execute(
+            "UPDATE skins SET name = %s, price = %s WHERE id = %s "
+            "RETURNING id, name, price",
+            (skin.name, skin.price, skin_id),
+        ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Skin not found")
+    return row
+
+
+@app.delete("/api/skins/{skin_id}", status_code=204)
+def delete_skin(skin_id: int):
+    with psycopg.connect(DATABASE_URL) as connection:
+        cursor = connection.execute(
+            "DELETE FROM skins WHERE id = %s",
+            (skin_id,),
+        )
+    if cursor.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Skin not found")
+    return Response(status_code=204)
 
 
 @app.get("/api/status")
 def status():
-    result = {"api": "OK"}
-
     try:
         with psycopg.connect(DATABASE_URL, connect_timeout=3):
-            result["postgresql"] = "OK"
+            return {"api": "OK", "postgresql": "OK"}
     except Exception as error:
-        result["postgresql"] = f"ERROR: {error}"
-
-    try:
-        client = redis.Redis.from_url(
-            REDIS_URL,
-            socket_connect_timeout=3,
-            decode_responses=True,
-        )
-        client.ping()
-        result["redis"] = "OK"
-    except Exception as error:
-        result["redis"] = f"ERROR: {error}"
-
-    return result
-
-
-@app.get("/api/cache/{key}")
-def get_cache(key: str):
-    client = redis.Redis.from_url(REDIS_URL, decode_responses=True)
-    return {"key": key, "value": client.get(key)}
-
-
-@app.put("/api/cache/{key}")
-def set_cache(key: str, value: str):
-    client = redis.Redis.from_url(REDIS_URL, decode_responses=True)
-    client.set(key, value)
-    return {"message": "Saved", "key": key, "value": value}
+        return {"api": "OK", "postgresql": f"ERROR: {error}"}
