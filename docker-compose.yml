@@ -121,6 +121,17 @@ services:
     networks: [idrop-network]
     restart: unless-stopped
 
+  frontend:
+    build: ./frontend
+    container_name: idrop-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks: [idrop-network]
+    restart: unless-stopped
+
 networks:
   idrop-network:
     driver: bridge
