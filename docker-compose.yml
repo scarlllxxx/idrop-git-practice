@@ -1,0 +1,129 @@
+services:
+  db:
+    image: postgres:16
+    container_name: idrop-final-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-1234}
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-app}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [idrop-network]
+    restart: unless-stopped
+
+  users-service:
+    build: ./services/users
+    container_name: idrop-users-service
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-1234}@db:5432/${POSTGRES_DB:-app}"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [idrop-network]
+    restart: unless-stopped
+
+  skins-service:
+    build: ./services/skins
+    container_name: idrop-skins-service
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-1234}@db:5432/${POSTGRES_DB:-app}"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [idrop-network]
+    restart: unless-stopped
+
+  inventory-service:
+    build: ./services/inventory
+    container_name: idrop-inventory-service
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-1234}@db:5432/${POSTGRES_DB:-app}"
+      USERS_SERVICE_URL: "http://users-service:8001"
+      SKINS_SERVICE_URL: "http://skins-service:8002"
+    depends_on:
+      db:
+        condition: service_healthy
+      users-service:
+        condition: service_healthy
+      skins-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [idrop-network]
+    restart: unless-stopped
+
+  cases-service:
+    build: ./services/cases
+    container_name: idrop-cases-service
+    environment:
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-1234}@db:5432/${POSTGRES_DB:-app}"
+      SKINS_SERVICE_URL: "http://skins-service:8002"
+      INVENTORY_SERVICE_URL: "http://inventory-service:8003"
+    depends_on:
+      db:
+        condition: service_healthy
+      skins-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [idrop-network]
+    restart: unless-stopped
+
+  gateway:
+    build: ./services/gateway
+    container_name: idrop-api-gateway
+    ports:
+      - "${GATEWAY_PORT:-8080}:8080"
+    environment:
+      USERS_SERVICE_URL: "http://users-service:8001"
+      SKINS_SERVICE_URL: "http://skins-service:8002"
+      INVENTORY_SERVICE_URL: "http://inventory-service:8003"
+      CASES_SERVICE_URL: "http://cases-service:8004"
+    depends_on:
+      users-service:
+        condition: service_healthy
+      skins-service:
+        condition: service_healthy
+      inventory-service:
+        condition: service_healthy
+      cases-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [idrop-network]
+    restart: unless-stopped
+
+networks:
+  idrop-network:
+    driver: bridge
+
+volumes:
+  db_data:
