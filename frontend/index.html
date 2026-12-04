@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b12">
+  <title>IDrop — открывай свой стиль</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" data-page="home"><span class="brand-mark">I</span><span>IDROP<span class="brand-dot">.</span></span></a>
+    <nav class="main-nav">
+      <button class="nav-link active" data-page="home">Главная</button>
+      <button class="nav-link" data-page="cases">Кейсы</button>
+      <button class="nav-link" data-page="skins">Скины</button>
+      <button class="nav-link" data-page="inventory">Инвентарь</button>
+    </nav>
+    <div class="top-actions">
+      <span class="demo-pill"><i></i> DEMO MODE</span>
+      <button class="profile-chip" id="profileButton"><span class="avatar">U</span><span id="profileName">Гость</span><span class="chevron">⌄</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="page active" id="page-home">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> CS2 SKIN PLATFORM</div>
+          <h1>ТВОЙ ИНВЕНТАРЬ.<br><span>ТВОИ ПРАВИЛА.</span></h1>
+          <p class="hero-text">Открывай кейсы, находи редкие предметы и собирай коллекцию скинов в одном месте.</p>
+          <div class="hero-actions"><button class="btn btn-primary" data-page="cases">Открыть кейсы <span>↗</span></button><button class="btn btn-ghost" data-page="skins">Смотреть каталог</button></div>
+          <div class="hero-foot"><span><b class="live-dot"></b> СИСТЕМА РАБОТАЕТ</span><span>•</span><span>УЧЕБНЫЙ ПРОЕКТ IDROP</span></div>
+        </div>
+        <div class="hero-art">
+          <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
+          <div class="hero-glow"></div>
+          <div class="weapon-card">
+            <div class="weapon-label">FEATURED DROP <span>01 / 06</span></div>
+            <div class="weapon-image"><div class="weapon-silhouette">✦</div><div class="weapon-rifle">AK-47</div></div>
+            <div class="weapon-info"><div><small>ПРЕДМЕТ НЕДЕЛИ</small><h3>AK-47 | Redline</h3></div><div class="weapon-price">850 ₽</div></div>
+            <div class="rarity-line"><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <div class="float-tag tag-top"><span>✦</span> CASE OPENING</div><div class="float-tag tag-bottom">DROP YOUR NEXT SKIN <b>↗</b></div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat"><span class="stat-icon">◈</span><div><strong id="skinCount">—</strong><small>СКИНОВ В КАТАЛОГЕ</small></div></div>
+        <div class="stat"><span class="stat-icon">▣</span><div><strong id="caseCount">—</strong><small>ДОСТУПНЫХ КЕЙСОВ</small></div></div>
+        <div class="stat"><span class="stat-icon">⌁</span><div><strong>4</strong><small>МИКРОСЕРВИСА</small></div></div>
+        <div class="stat status-stat"><span class="status-pulse"></span><div><strong>ONLINE</strong><small>API GATEWAY</small></div></div>
+      </div>
+      <div class="section-heading"><div><div class="eyebrow">CHOOSE YOUR DROP</div><h2>Начни с кейса</h2></div><button class="text-link" data-page="cases">Все кейсы <span>→</span></button></div>
+      <div class="case-grid" id="homeCases"><div class="loading-card">Загружаем кейсы…</div></div>
+      <div class="notice"><span>ⓘ</span><p>IDrop — учебная симуляция. Реальные деньги не списываются, платежи и торговля не подключены. Цены предметов демонстрационные.</p></div>
+    </section>
+
+    <section class="page" id="page-cases">
+      <div class="page-heading"><div class="eyebrow">TEST YOUR LUCK</div><h1>КЕЙСЫ<span>.</span></h1><p>Выбери кейс и попробуй получить редкий предмет.</p></div>
+      <div class="case-layout">
+        <div class="case-main">
+          <div class="case-grid case-grid-large" id="allCases"><div class="loading-card">Загружаем кейсы…</div></div>
+        </div>
+        <aside class="odds-panel"><div class="panel-kicker">DROP CHANCES</div><h3>Шансы выпадения</h3><div class="odds-item"><span class="odds-dot common"></span><div><b>Обычный</b><small>До 1 000 ₽</small></div><strong>70%</strong></div><div class="odds-item"><span class="odds-dot premium"></span><div><b>Улучшенный</b><small>1 200–1 300 ₽</small></div><strong>26%</strong></div><div class="odds-item"><span class="odds-dot jackpot"></span><div><b>Редкий</b><small>Более 2 000 ₽</small></div><strong>4%</strong></div><div class="odds-note">Вероятности заданы в демонстрационной логике Cases Service.</div></aside>
+      </div>
+      <div class="notice"><span>ⓘ</span><p>Открытие кейса не является азартной игрой на реальные деньги. Списание средств отсутствует.</p></div>
+    </section>
+
+    <section class="page" id="page-skins">
+      <div class="page-heading"><div class="eyebrow">ITEM DATABASE</div><h1>КАТАЛОГ СКИНОВ<span>.</span></h1><p>Демонстрационные предметы, загружаемые из Skins Service.</p></div>
+      <div class="toolbar"><div class="search-box"><span>⌕</span><input id="skinSearch" type="search" placeholder="Поиск по названию…"></div><span class="result-count" id="skinResultCount">Загрузка…</span></div>
+      <div class="skin-grid" id="skinGrid"><div class="loading-card">Загружаем каталог…</div></div>
+    </section>
+
+    <section class="page" id="page-inventory">
+      <div class="page-heading"><div class="eyebrow">YOUR COLLECTION</div><h1>ИНВЕНТАРЬ<span>.</span></h1><p>Предметы, которые выпали в результате открытия кейсов.</p></div>
+      <div class="inventory-user"><div class="avatar avatar-large">U</div><div><small>ТЕКУЩИЙ ПРОФИЛЬ</small><h3 id="inventoryUser">Загрузка профиля…</h3><p id="inventoryMeta">ID пользователя: —</p></div><button class="btn btn-ghost btn-small" id="refreshInventory">Обновить ↻</button></div>
+      <div class="inventory-summary"><div><small>ПРЕДМЕТОВ</small><strong id="inventoryCount">0</strong></div><div><small>СТАТУС</small><strong class="accent-text">DEMO</strong></div><div><small>ХРАНЕНИЕ</small><strong>POSTGRESQL</strong></div></div>
+      <div class="skin-grid" id="inventoryGrid"><div class="empty-state">Пока пусто. Открой кейс, чтобы получить первый предмет.</div></div>
+    </section>
+  </main>
+
+  <footer><a class="brand footer-brand" href="#"><span class="brand-mark">I</span><span>IDROP<span class="brand-dot">.</span></span></a><span>Учебный проект · CS2 skins platform</span><a href="/docs" target="_blank" rel="noreferrer">API DOCS ↗</a></footer>
+
+  <div class="modal-backdrop" id="dropModal" aria-hidden="true">
+    <div class="drop-modal"><button class="modal-close" id="closeModal" aria-label="Закрыть">×</button><div class="eyebrow">CASE OPENING</div><h2 id="modalTitle">Открытие кейса</h2><div class="roulette-wrap"><div class="roulette-pointer"></div><div class="roulette-track" id="rouletteTrack"><div class="roulette-tile">IDROP</div><div class="roulette-tile">CS2</div><div class="roulette-tile">DROP</div><div class="roulette-tile">★</div><div class="roulette-tile">SKIN</div></div></div><div class="drop-result" id="dropResult"><span class="result-kicker">YOUR DROP</span><strong id="dropName">—</strong><span id="dropPrice">—</span><small id="dropTier"></small></div><button class="btn btn-primary modal-done" id="modalDone">Забрать предмет</button></div>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
