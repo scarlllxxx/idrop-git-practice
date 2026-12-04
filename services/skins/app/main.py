@@ -1,4 +1,4 @@
-import logging
+﻿import logging
 import os
 from contextlib import asynccontextmanager
 
@@ -33,7 +33,8 @@ async def lifespan(app: FastAPI):
                 price NUMERIC(10, 2) NOT NULL CHECK (price >= 0)
             )
         """)
-        connection.executemany(
+        with connection.cursor() as cursor:
+            cursor.executemany(
             "INSERT INTO skins (name, price) VALUES (%s, %s) "
             "ON CONFLICT (name) DO UPDATE SET price = EXCLUDED.price",
             DEMO_SKINS,
@@ -90,3 +91,4 @@ def get_skin(skin_id: int):
     if row is None:
         raise HTTPException(status_code=404, detail="Skin not found")
     return row
+
